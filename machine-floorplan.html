@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant Machine Floorplan Map | IndusERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    .plant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 16px;
+      padding: 24px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      min-height: 480px;
+    }
+    .machine-node {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      position: relative;
+    }
+    .machine-node:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(11, 25, 44, 0.08);
+      border-color: #ff6500;
+    }
+    .machine-node.selected {
+      border-color: #0b192c;
+      box-shadow: 0 0 0 3px rgba(11, 25, 44, 0.15);
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.8s infinite;
+    }
+    .pulse-running { background: #10b981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    .pulse-maintenance { background: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+    .pulse-breakdown { background: #ef4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(0, 0, 0, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="erp-sidebar" id="erpSidebar">
+    <div class="brand-area">
+      <div class="brand-badge"><i class="bi bi-cpu-fill"></i></div>
+      <div class="d-flex flex-column lh-1">
+        <span class="fs-5 fw-bold text-white tracking-wide">INDUS<span style="color: #ff6500;">ERP</span></span>
+        <small class="text-secondary" style="font-size: 0.65rem;">Plant Floor Operating System</small>
+      </div>
+    </div>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">Plant Intelligence</div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="index.html"><i class="bi bi-speedometer2"></i><span>OEE Overview</span></a>
+      <a class="nav-link active" href="machine-floorplan.html"><i class="bi bi-grid-3x3-gap"></i><span>Plant Floorplan Map</span></a>
+      <a class="nav-link" href="production-orders.html"><i class="bi bi-kanban"></i><span>Work Orders (SPK)</span></a>
+    </nav>
+  </aside>
+
+  <header class="erp-topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
+      <h1 class="h6 fw-bold mb-0">Plant Floor Visual Layout — Plant #1</h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i><span id="countRunning">11</span> Running</span>
+      <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i><span id="countMaintenance">2</span> Maintenance</span>
+      <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i><span id="countBreakdown">1</span> Breakdown</span>
+    </div>
+  </header>
+
+  <main class="erp-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <div>
+        <h1 class="h4 fw-bold mb-1">Machine Positions & Real-time Status</h1>
+        <p class="text-muted small mb-0">Click any machine node to inspect live sensor readings and telemetry.</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-xl-8">
+        <div class="card border-0 shadow-sm p-3 bg-white">
+          <div class="plant-grid" id="plantGrid">
+            <div class="machine-node selected" data-status="Running" onclick="inspectNode(this, 'H1K1', 'BAY A-01', 'Metal Finish Line', 'Running', '68.4°C', '1420 RPM', '86.2%', 'Budi Santoso')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY A-01</small>
+              </div>
+              <h5 class="fw-bold mb-1">H1K1</h5>
+              <small class="text-secondary d-block mb-2">Metal Forming</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 86%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H1K2', 'BAY A-02', 'Metal Finish Line', 'Running', '71.2°C', '1390 RPM', '84.0%', 'Dedi Kurniawan')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY A-02</small>
+              </div>
+              <h5 class="fw-bold mb-1">H1K2</h5>
+              <small class="text-secondary d-block mb-2">Teeth Polisher</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 84%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H1K3', 'BAY A-04', 'Metal Finish Line', 'Running', '69.8°C', '1410 RPM', '85.4%', 'Sari Utami')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY A-04</small>
+              </div>
+              <h5 class="fw-bold mb-1">H1K3</h5>
+              <small class="text-secondary d-block mb-2">Metal Forming</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 85%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H3K1', 'BAY A-05', 'Metal Finish Line', 'Running', '66.1°C', '1385 RPM', '84.8%', 'Andi Firmansyah')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY A-05</small>
+              </div>
+              <h5 class="fw-bold mb-1">H3K1</h5>
+              <small class="text-secondary d-block mb-2">Teeth Polisher</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 84%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Maintenance" onclick="inspectNode(this, 'H3K2', 'BAY A-03', 'Metal Finish Line', 'Maintenance', '45.0°C', '0 RPM', '64.5%', 'Ahmad Zaky')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-maintenance"></span>
+                <small class="text-muted fw-bold">BAY A-03</small>
+              </div>
+              <h5 class="fw-bold mb-1 text-warning">H3K2</h5>
+              <small class="text-secondary d-block mb-2">Mould Servicing</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-warning" style="width: 64%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H2K1', 'BAY B-01', 'Vislon Injection', 'Running', '182.1°C', '850 RPM', '82.8%', 'Rina Wijaya')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY B-01</small>
+              </div>
+              <h5 class="fw-bold mb-1">H2K1</h5>
+              <small class="text-secondary d-block mb-2">Vislon Injection</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 82%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H2K2', 'BAY B-02', 'Vislon Injection', 'Running', '179.4°C', '845 RPM', '83.7%', 'Joko Prasetyo')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY B-02</small>
+              </div>
+              <h5 class="fw-bold mb-1">H2K2</h5>
+              <small class="text-secondary d-block mb-2">Vislon Injection</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 83%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H2K3', 'BAY B-03', 'Vislon Injection', 'Running', '24.6°C', '720 RPM', '88.9%', 'Maya Kusuma')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY B-03</small>
+              </div>
+              <h5 class="fw-bold mb-1">H2K3</h5>
+              <small class="text-secondary d-block mb-2">Vislon Cooling</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 88%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Breakdown" onclick="inspectNode(this, 'H4K1', 'BAY C-01', 'Finishing Assembly', 'Breakdown', '92.8°C', '0 RPM', '41.0%', 'Deni Pratama')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-breakdown"></span>
+                <small class="text-muted fw-bold">BAY C-01</small>
+              </div>
+              <h5 class="fw-bold mb-1 text-danger">H4K1</h5>
+              <small class="text-secondary d-block mb-2">Cutter Jammed</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-danger" style="width: 41%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H4K2', 'BAY C-02', 'Finishing Assembly', 'Running', '62.0°C', '980 RPM', '91.2%', 'Hendra Setiawan')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY C-02</small>
+              </div>
+              <h5 class="fw-bold mb-1">H4K2</h5>
+              <small class="text-secondary d-block mb-2">Ultrasonic Sealer</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 91%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H3K3', 'BAY C-03', 'Finishing Assembly', 'Running', '58.3°C', '960 RPM', '90.1%', 'Lilis Rahmawati')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY C-03</small>
+              </div>
+              <h5 class="fw-bold mb-1">H3K3</h5>
+              <small class="text-secondary d-block mb-2">Slider Assembly</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 90%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H4K3', 'BAY C-04', 'Finishing Assembly', 'Running', '31.2°C', '640 RPM', '92.3%', 'Fajar Nugroho')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY C-04</small>
+              </div>
+              <h5 class="fw-bold mb-1">H4K3</h5>
+              <small class="text-secondary d-block mb-2">Packaging</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 92%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Running" onclick="inspectNode(this, 'H5K1', 'BAY D-01', 'Quality Control', 'Running', '27.9°C', '500 RPM', '95.6%', 'Nadia Prameswari')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-running"></span>
+                <small class="text-muted fw-bold">BAY D-01</small>
+              </div>
+              <h5 class="fw-bold mb-1">H5K1</h5>
+              <small class="text-secondary d-block mb-2">Vision Inspection</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-success" style="width: 95%;"></div></div>
+            </div>
+
+            <div class="machine-node" data-status="Maintenance" onclick="inspectNode(this, 'H5K2', 'BAY D-02', 'Quality Control', 'Maintenance', '39.5°C', '0 RPM', '61.2%', 'Rizky Ramadhan')">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="pulse-dot pulse-maintenance"></span>
+                <small class="text-muted fw-bold">BAY D-02</small>
+              </div>
+              <h5 class="fw-bold mb-1 text-warning">H5K2</h5>
+              <small class="text-secondary d-block mb-2">Mould Maintenance</small>
+              <div class="progress" style="height: 4px;"><div class="progress-bar bg-warning" style="width: 61%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <div class="card border-0 shadow-sm p-4 bg-white sticky-top" style="top: 85px;">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div>
+              <span class="badge text-bg-dark" id="inspectBay">BAY A-01</span>
+              <h4 class="fw-bold mb-0 mt-1" id="inspectMachine">Machine H1K1</h4>
+            </div>
+            <span class="machine-status running" id="inspectStatus"><i class="bi bi-dot"></i> Running</span>
+          </div>
+
+          <p class="small text-muted mb-3" id="inspectSection">Section: Metal Finish Line</p>
+
+          <div class="d-flex flex-column gap-3 mb-4">
+            <div class="p-3 bg-light rounded d-flex justify-content-between align-items-center">
+              <div><small class="text-muted d-block">Barrel Temperature</small><strong class="fs-6" id="inspectTemp">68.4°C</strong></div>
+              <i class="bi bi-thermometer-half fs-4 text-primary"></i>
+            </div>
+            <div class="p-3 bg-light rounded d-flex justify-content-between align-items-center">
+              <div><small class="text-muted d-block">Motor Speed</small><strong class="fs-6" id="inspectRpm">1420 RPM</strong></div>
+              <i class="bi bi-speedometer fs-4 text-primary"></i>
+            </div>
+            <div class="p-3 bg-light rounded d-flex justify-content-between align-items-center">
+              <div><small class="text-muted d-block">Operator on Duty</small><strong class="fs-6" id="inspectOperator">Budi Santoso</strong></div>
+              <i class="bi bi-person-badge fs-4 text-primary"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    function inspectNode(el, code, bay, section, status, temp, rpm, oee, operator) {
+      document.getElementById('inspectMachine').textContent = 'Machine ' + code;
+      document.getElementById('inspectBay').textContent = bay;
+      document.getElementById('inspectSection').textContent = 'Section: ' + section;
+      document.getElementById('inspectTemp').textContent = temp;
+      document.getElementById('inspectRpm').textContent = rpm;
+      document.getElementById('inspectOperator').textContent = operator;
+      const statusEl = document.getElementById('inspectStatus');
+      statusEl.className = 'machine-status ' + status.toLowerCase();
+      statusEl.innerHTML = '<i class="bi bi-dot"></i> ' + status;
+      document.querySelectorAll('.machine-node').forEach(n => n.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    // Header counts always match the machines actually drawn on the floorplan.
+    (function syncCounts() {
+      const nodes = document.querySelectorAll('.machine-node');
+      const count = s => [...nodes].filter(n => n.dataset.status === s).length;
+      document.getElementById('countRunning').textContent = count('Running');
+      document.getElementById('countMaintenance').textContent = count('Maintenance');
+      document.getElementById('countBreakdown').textContent = count('Breakdown');
+    })();
+  </script>
+</body>
+</html>
