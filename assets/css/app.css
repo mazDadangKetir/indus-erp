@@ -100,3 +100,17 @@ body {
   .erp-sidebar.show { transform: translateX(0); }
   .erp-topbar, .erp-content { margin-left: 0; }
 }
+
+/* Mobile: cegah geser horizontal dari header atas */
+html, body { overflow-x: hidden; max-width: 100%; }
+.erp-topbar { flex-wrap: wrap; row-gap: 0.25rem; }
+.erp-topbar > * { min-width: 0; }
+.erp-topbar .badge, .erp-topbar .machine-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+.erp-content { overflow-x: hidden; }
+.erp-content .table-responsive, .erp-content table { max-width: 100%; }
+
+@media (max-width: 575.98px) {
+  .erp-topbar { padding: 0 0.75rem; }
+  .erp-topbar .badge, .erp-topbar .machine-status { max-width: 34vw; font-size: 0.68rem; }
+  .erp-content { padding: 1rem 0.75rem; }
+}
