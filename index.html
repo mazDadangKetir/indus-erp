@@ -4,12 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OEE & Manufacturing Overview | IndusERP</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.46.0/dist/apexcharts.css">
+  <script>
+    // Apply the saved theme before first paint (no flash). Falls back to the
+    // operating system's prefers-color-scheme on the first visit.
+    (function () {
+      try {
+        var t = localStorage.getItem('induserp-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-bs-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-bs-theme', 'light'); }
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff6500'/%3E%3Ctext x='50' y='68' font-size='52' font-family='sans-serif' font-weight='800' fill='white' text-anchor='middle'%3EIE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/vendor/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/vendor/apexcharts.css">
   <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
@@ -23,23 +33,24 @@
       </div>
     </div>
 
-    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">
-      Plant Intelligence
-    </div>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">Plant Intelligence</div>
     <nav class="nav flex-column">
-      <a class="nav-link active" href="index.html">
-        <i class="bi bi-speedometer2"></i>
-        <span>OEE Overview</span>
-      </a>
-      <a class="nav-link" href="machine-floorplan.html">
-        <i class="bi bi-grid-3x3-gap"></i>
-        <span>Plant Floorplan Map</span>
-      </a>
-      <a class="nav-link" href="production-orders.html">
-        <i class="bi bi-kanban"></i>
-        <span>Work Orders (SPK)</span>
-      </a>
+      <a class="nav-link active" href="index.html"><i class="bi bi-speedometer2"></i><span>OEE Overview</span></a>
+      <a class="nav-link" href="machine-floorplan.html"><i class="bi bi-grid-3x3-gap"></i><span>Plant Floorplan Map</span></a>
+      <a class="nav-link" href="production-orders.html"><i class="bi bi-kanban"></i><span>Work Orders (SPK)</span></a>
     </nav>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">Management</div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="machine-list.html"><i class="bi bi-hdd-stack"></i><span>Machine List</span></a>
+      <a class="nav-link" href="reports.html"><i class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+    </nav>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">System</div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="settings.html"><i class="bi bi-gear"></i><span>Settings</span></a>
+    </nav>
+    <div class="px-3 py-3 mt-2 border-top border-secondary border-opacity-25">
+      <a class="nav-link px-2" href="login.html"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></a>
+    </div>
   </aside>
 
   <header class="erp-topbar">
@@ -54,12 +65,13 @@
     </div>
 
     <div class="d-flex align-items-center gap-3">
-      <div class="d-none d-md-flex align-items-center gap-2 bg-light px-3 py-1 rounded border">
+      <div class="d-none d-xl-flex align-items-center gap-2 bg-light px-3 py-1 rounded border">
         <i class="bi bi-clock-history text-secondary"></i>
         <span class="fw-semibold small" id="plantClock">11:38:00</span>
         <span class="badge" style="background: #ff6500;" id="shiftBadge">Shift 1 (Morning)</span>
       </div>
 
+      <button class="btn btn-sm btn-outline-secondary js-theme-toggle" type="button" aria-pressed="false" title="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
       <div class="dropdown">
         <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle gap-2 text-reset" data-bs-toggle="dropdown">
           <div class="avatar-box bg-dark text-white rounded d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px; font-size: 0.85rem;">
@@ -72,9 +84,10 @@
         </a>
         <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
           <li><h6 class="dropdown-header">Plant Account</h6></li>
-          <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+          <li><a class="dropdown-item" href="settings.html"><i class="bi bi-person me-2"></i>Profile</a></li>
+          <li><a class="dropdown-item" href="settings.html"><i class="bi bi-gear me-2"></i>Settings</a></li>
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right me-2"></i>Log Out</a></li>
+          <li><a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right me-2"></i>Log Out</a></li>
         </ul>
       </div>
     </div>
@@ -228,8 +241,8 @@
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.46.0/dist/apexcharts.min.js"></script>
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/apexcharts.min.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

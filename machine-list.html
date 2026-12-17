@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine List | IndusERP</title>
+  <script>
+    // Apply the saved theme before first paint (no flash). Falls back to the
+    // operating system's prefers-color-scheme on the first visit.
+    (function () {
+      try {
+        var t = localStorage.getItem('induserp-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-bs-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-bs-theme', 'light'); }
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff6500'/%3E%3Ctext x='50' y='68' font-size='52' font-family='sans-serif' font-weight='800' fill='white' text-anchor='middle'%3EIE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/vendor/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+  <aside class="erp-sidebar" id="erpSidebar">
+    <div class="brand-area">
+      <div class="brand-badge"><i class="bi bi-cpu-fill"></i></div>
+      <div class="d-flex flex-column lh-1">
+        <span class="fs-5 fw-bold text-white tracking-wide">INDUS<span style="color: #ff6500;">ERP</span></span>
+        <small class="text-secondary" style="font-size: 0.65rem;">Plant Floor Operating System</small>
+      </div>
+    </div>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">Plant Intelligence</div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="index.html"><i class="bi bi-speedometer2"></i><span>OEE Overview</span></a>
+      <a class="nav-link" href="machine-floorplan.html"><i class="bi bi-grid-3x3-gap"></i><span>Plant Floorplan Map</span></a>
+      <a class="nav-link" href="production-orders.html"><i class="bi bi-kanban"></i><span>Work Orders (SPK)</span></a>
+    </nav>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">Management</div>
+    <nav class="nav flex-column">
+      <a class="nav-link active" href="machine-list.html"><i class="bi bi-hdd-stack"></i><span>Machine List</span></a>
+      <a class="nav-link" href="reports.html"><i class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+    </nav>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">System</div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="settings.html"><i class="bi bi-gear"></i><span>Settings</span></a>
+    </nav>
+    <div class="px-3 py-3 mt-2 border-top border-secondary border-opacity-25">
+      <a class="nav-link px-2" href="login.html"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <header class="erp-topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
+      <h1 class="h6 fw-bold mb-0">Machine List — Plant #1</h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm btn-outline-secondary js-theme-toggle" type="button" aria-pressed="false" title="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+      <span class="badge text-bg-dark border border-secondary px-2 py-1"><i class="bi bi-buildings me-1"></i> Plant #1 Cikarang</span>
+    </div>
+  </header>
+
+  <main class="erp-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <div>
+        <h1 class="h4 fw-bold mb-1">Machine List</h1>
+        <p class="text-muted small mb-0">All 14 machines on the plant floor — the same machines drawn on the floorplan map.</p>
+      </div>
+      <button class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print List</button>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3"><div class="stat-chip"><small class="text-muted d-block fw-bold">TOTAL MACHINES</small><span class="stat-num">14</span></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-chip"><small class="text-muted d-block fw-bold">RUNNING</small><span class="stat-num text-success">11</span></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-chip"><small class="text-muted d-block fw-bold">MAINTENANCE / BREAKDOWN</small><span class="stat-num text-warning">2 <span class="text-danger">/ 1</span></span></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-chip"><small class="text-muted d-block fw-bold">AVERAGE MACHINE OEE</small><span class="stat-num">80.8%</span></div></div>
+    </div>
+
+    <div class="card border-0 shadow-sm bg-white">
+      <div class="card-body">
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-md-6">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="search" class="form-control" id="machineSearch" placeholder="Search code, bay, section, operator…" aria-label="Search machines">
+            </div>
+          </div>
+          <div class="col-12 col-md-3">
+            <select class="form-select" id="statusFilter" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="Running">Running</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Breakdown">Breakdown</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-3 d-flex align-items-center">
+            <small class="text-muted" id="machinePageInfo">Showing 1–8 of 14 machines</small>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle machine-table mb-0" id="machineTable">
+            <thead>
+              <tr><th>Machine</th><th>Bay / Section</th><th>Status</th><th>Temp</th><th>Motor</th><th>OEE</th><th>Operator</th><th><span class="visually-hidden">Action</span></th></tr>
+            </thead>
+            <tbody>
+              <tr data-machine-row data-status="Running" data-search="h1k1 bay a-01 metal finish line metal forming running budi santoso">
+                <td><strong>H1K1</strong><small class="d-block text-muted">Metal Forming</small></td>
+                <td>BAY A-01<small class="d-block text-muted">Metal Finish Line</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>68.4°C</td>
+                <td>1420 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 86.2%;"></div></div><strong>86.2%</strong></div></td>
+                <td>Budi Santoso</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h1k2 bay a-02 metal finish line teeth polisher running dedi kurniawan">
+                <td><strong>H1K2</strong><small class="d-block text-muted">Teeth Polisher</small></td>
+                <td>BAY A-02<small class="d-block text-muted">Metal Finish Line</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>71.2°C</td>
+                <td>1390 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 84.0%;"></div></div><strong>84.0%</strong></div></td>
+                <td>Dedi Kurniawan</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h1k3 bay a-04 metal finish line metal forming running sari utami">
+                <td><strong>H1K3</strong><small class="d-block text-muted">Metal Forming</small></td>
+                <td>BAY A-04<small class="d-block text-muted">Metal Finish Line</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>69.8°C</td>
+                <td>1410 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 85.4%;"></div></div><strong>85.4%</strong></div></td>
+                <td>Sari Utami</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h3k1 bay a-05 metal finish line teeth polisher running andi firmansyah">
+                <td><strong>H3K1</strong><small class="d-block text-muted">Teeth Polisher</small></td>
+                <td>BAY A-05<small class="d-block text-muted">Metal Finish Line</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>66.1°C</td>
+                <td>1385 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 84.8%;"></div></div><strong>84.8%</strong></div></td>
+                <td>Andi Firmansyah</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Maintenance" data-search="h3k2 bay a-03 metal finish line mould servicing maintenance ahmad zaky">
+                <td><strong>H3K2</strong><small class="d-block text-muted">Mould Servicing</small></td>
+                <td>BAY A-03<small class="d-block text-muted">Metal Finish Line</small></td>
+                <td><span class="machine-status maintenance"><i class="bi bi-dot"></i>Maintenance</span></td>
+                <td>45.0°C</td>
+                <td>0 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-warning" style="width: 64.5%;"></div></div><strong>64.5%</strong></div></td>
+                <td>Ahmad Zaky</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h2k1 bay b-01 vislon injection vislon injection running rina wijaya">
+                <td><strong>H2K1</strong><small class="d-block text-muted">Vislon Injection</small></td>
+                <td>BAY B-01<small class="d-block text-muted">Vislon Injection</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>182.1°C</td>
+                <td>850 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 82.8%;"></div></div><strong>82.8%</strong></div></td>
+                <td>Rina Wijaya</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h2k2 bay b-02 vislon injection vislon injection running joko prasetyo">
+                <td><strong>H2K2</strong><small class="d-block text-muted">Vislon Injection</small></td>
+                <td>BAY B-02<small class="d-block text-muted">Vislon Injection</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>179.4°C</td>
+                <td>845 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 83.7%;"></div></div><strong>83.7%</strong></div></td>
+                <td>Joko Prasetyo</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h2k3 bay b-03 vislon injection vislon cooling running maya kusuma">
+                <td><strong>H2K3</strong><small class="d-block text-muted">Vislon Cooling</small></td>
+                <td>BAY B-03<small class="d-block text-muted">Vislon Injection</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>24.6°C</td>
+                <td>720 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 88.9%;"></div></div><strong>88.9%</strong></div></td>
+                <td>Maya Kusuma</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Breakdown" data-search="h4k1 bay c-01 finishing assembly cutter jammed breakdown deni pratama">
+                <td><strong>H4K1</strong><small class="d-block text-muted">Cutter Jammed</small></td>
+                <td>BAY C-01<small class="d-block text-muted">Finishing Assembly</small></td>
+                <td><span class="machine-status breakdown"><i class="bi bi-dot"></i>Breakdown</span></td>
+                <td>92.8°C</td>
+                <td>0 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-danger" style="width: 41.0%;"></div></div><strong>41.0%</strong></div></td>
+                <td>Deni Pratama</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h4k2 bay c-02 finishing assembly ultrasonic sealer running hendra setiawan">
+                <td><strong>H4K2</strong><small class="d-block text-muted">Ultrasonic Sealer</small></td>
+                <td>BAY C-02<small class="d-block text-muted">Finishing Assembly</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>62.0°C</td>
+                <td>980 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 91.2%;"></div></div><strong>91.2%</strong></div></td>
+                <td>Hendra Setiawan</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h3k3 bay c-03 finishing assembly slider assembly running lilis rahmawati">
+                <td><strong>H3K3</strong><small class="d-block text-muted">Slider Assembly</small></td>
+                <td>BAY C-03<small class="d-block text-muted">Finishing Assembly</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>58.3°C</td>
+                <td>960 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 90.1%;"></div></div><strong>90.1%</strong></div></td>
+                <td>Lilis Rahmawati</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h4k3 bay c-04 finishing assembly packaging running fajar nugroho">
+                <td><strong>H4K3</strong><small class="d-block text-muted">Packaging</small></td>
+                <td>BAY C-04<small class="d-block text-muted">Finishing Assembly</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>31.2°C</td>
+                <td>640 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 92.3%;"></div></div><strong>92.3%</strong></div></td>
+                <td>Fajar Nugroho</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Running" data-search="h5k1 bay d-01 quality control vision inspection running nadia prameswari">
+                <td><strong>H5K1</strong><small class="d-block text-muted">Vision Inspection</small></td>
+                <td>BAY D-01<small class="d-block text-muted">Quality Control</small></td>
+                <td><span class="machine-status running"><i class="bi bi-dot"></i>Running</span></td>
+                <td>27.9°C</td>
+                <td>500 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: 95.6%;"></div></div><strong>95.6%</strong></div></td>
+                <td>Nadia Prameswari</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr data-machine-row data-status="Maintenance" data-search="h5k2 bay d-02 quality control mould maintenance maintenance rizky ramadhan">
+                <td><strong>H5K2</strong><small class="d-block text-muted">Mould Maintenance</small></td>
+                <td>BAY D-02<small class="d-block text-muted">Quality Control</small></td>
+                <td><span class="machine-status maintenance"><i class="bi bi-dot"></i>Maintenance</span></td>
+                <td>39.5°C</td>
+                <td>0 RPM</td>
+                <td class="oee-cell"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height: 6px;"><div class="progress-bar bg-warning" style="width: 61.2%;"></div></div><strong>61.2%</strong></div></td>
+                <td>Rizky Ramadhan</td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="machine-floorplan.html" title="Open on floorplan"><i class="bi bi-grid-3x3-gap"></i></a></td>
+              </tr>
+              <tr id="machineEmpty" style="display: none;"><td colspan="8" class="text-center text-muted py-4">No machines match your filters.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <button class="btn btn-sm btn-outline-secondary" id="machinePrev"><i class="bi bi-chevron-left me-1"></i> Previous</button>
+          <small class="text-muted">Page size: 8 machines</small>
+          <button class="btn btn-sm btn-outline-secondary" id="machineNext">Next <i class="bi bi-chevron-right ms-1"></i></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

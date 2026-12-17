@@ -1,3 +1,80 @@
+// ---------------------------------------------------------------------------
+// Theme (light / dark)
+// The initial theme is applied by a tiny inline script in <head> (before CSS
+// paints) from localStorage 'induserp-theme', falling back to the operating
+// system's prefers-color-scheme. This file keeps the toggle buttons, the
+// Settings page preference and the ApexCharts colors in sync.
+// ---------------------------------------------------------------------------
+const IndusTheme = (() => {
+  const KEY = 'induserp-theme';
+  const charts = []; // { chart, kind }
+
+  function stored() {
+    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function system() {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function current() {
+    return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function syncToggleUI(theme) {
+    document.querySelectorAll('.js-theme-toggle').forEach(btn => {
+      const icon = btn.querySelector('.bi');
+      if (icon) icon.className = 'bi ' + (theme === 'dark' ? 'bi-sun' : 'bi-moon-stars');
+      btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      btn.setAttribute('title', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    });
+    document.querySelectorAll('input[name="themePref"]').forEach(radio => {
+      const pref = stored() || 'system';
+      radio.checked = radio.value === pref;
+    });
+  }
+  function syncCharts(theme) {
+    charts.forEach(({ chart, kind }) => {
+      const opts = { theme: { mode: theme }, chart: { foreColor: theme === 'dark' ? '#c9d6e8' : '#373d3f' } };
+      if (kind === 'trend') opts.colors = ['#94a3b8', theme === 'dark' ? '#7fb3e8' : '#1e3e62', '#ff6500'];
+      if (kind === 'weekly') opts.colors = [theme === 'dark' ? '#7fb3e8' : '#1e3e62', '#ff6500'];
+      chart.updateOptions(opts, false, false);
+    });
+  }
+  function apply(theme, persist) {
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    if (persist) { try { localStorage.setItem(KEY, theme); } catch (e) {} }
+    syncToggleUI(theme);
+    syncCharts(theme);
+  }
+  function setPreference(pref) {
+    if (pref === 'system') {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      apply(system(), false);
+    } else {
+      apply(pref, true);
+    }
+  }
+  function register(chart, kind) { charts.push({ chart, kind }); }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncToggleUI(current());
+    document.querySelectorAll('.js-theme-toggle').forEach(btn => {
+      btn.addEventListener('click', () => apply(current() === 'dark' ? 'light' : 'dark', true));
+    });
+    document.querySelectorAll('input[name="themePref"]').forEach(radio => {
+      radio.addEventListener('change', () => setPreference(radio.value));
+    });
+    // Follow the OS while no explicit choice is stored.
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (!stored()) apply(system(), false);
+    });
+    // Keep open tabs in sync.
+    window.addEventListener('storage', e => {
+      if (e.key === KEY) apply(stored() || system(), false);
+    });
+  });
+
+  return { current, apply, setPreference, register };
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
   const sidebarToggle = document.getElementById('sidebarToggle');
   const erpSidebar = document.getElementById('erpSidebar');
@@ -64,11 +141,98 @@ document.addEventListener('DOMContentLoaded', () => {
     el.textContent = offset === 0 ? `Today ${label}` : offset === 1 ? `Tomorrow ${label}` : label;
   });
 
+  // Toast helper (Settings save, demo actions).
+  function showToast(message) {
+    const toastEl = document.getElementById('erpToast');
+    if (!toastEl || typeof bootstrap === 'undefined') return;
+    const body = toastEl.querySelector('.toast-body');
+    if (body) body.textContent = message;
+    bootstrap.Toast.getOrCreateInstance(toastEl).show();
+  }
+  window.IndusToast = showToast;
+
+  // Settings forms: demo save (no backend in the static template).
+  document.querySelectorAll('form.js-settings-form').forEach(form => {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      showToast('Settings saved. (Demo — connect your backend to persist.)');
+    });
+  });
+
+  // Login: password visibility + demo sign-in redirect.
+  const passwordToggle = document.getElementById('passwordToggle');
+  const passwordInput = document.getElementById('loginPassword');
+  if (passwordToggle && passwordInput) {
+    passwordToggle.addEventListener('click', () => {
+      const show = passwordInput.type === 'password';
+      passwordInput.type = show ? 'text' : 'password';
+      const icon = passwordToggle.querySelector('.bi');
+      if (icon) icon.className = 'bi ' + (show ? 'bi-eye-slash' : 'bi-eye');
+      passwordToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  }
+  const loginForm = document.getElementById('loginForm');
+  if (loginForm) {
+    loginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const btn = loginForm.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Signing in…'; }
+      setTimeout(() => { window.location.href = loginForm.dataset.loginTarget || 'index.html'; }, 600);
+    });
+  }
+
+  // Machine List: live search + status filter + pagination (client-side).
+  const machineTable = document.getElementById('machineTable');
+  if (machineTable) {
+    const rows = [...machineTable.querySelectorAll('[data-machine-row]')];
+    const searchInput = document.getElementById('machineSearch');
+    const statusSelect = document.getElementById('statusFilter');
+    const pageInfo = document.getElementById('machinePageInfo');
+    const prevBtn = document.getElementById('machinePrev');
+    const nextBtn = document.getElementById('machineNext');
+    const emptyRow = document.getElementById('machineEmpty');
+    const PAGE_SIZE = 8;
+    let page = 1;
+
+    function filtered() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      const s = statusSelect ? statusSelect.value : 'all';
+      return rows.filter(r =>
+        (s === 'all' || r.dataset.status === s) &&
+        (!q || r.dataset.search.includes(q)));
+    }
+    function render() {
+      const list = filtered();
+      const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (page > pages) page = pages;
+      rows.forEach(r => { r.style.display = 'none'; });
+      list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).forEach(r => { r.style.display = ''; });
+      if (emptyRow) emptyRow.style.display = list.length ? 'none' : '';
+      if (pageInfo) pageInfo.textContent = list.length
+        ? `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, list.length)} of ${list.length} machines`
+        : 'No machines match your filters';
+      if (prevBtn) prevBtn.disabled = page <= 1;
+      if (nextBtn) nextBtn.disabled = page >= pages;
+    }
+    if (searchInput) searchInput.addEventListener('input', () => { page = 1; render(); });
+    if (statusSelect) statusSelect.addEventListener('change', () => { page = 1; render(); });
+    if (prevBtn) prevBtn.addEventListener('click', () => { page--; render(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { page++; render(); });
+    render();
+  }
+
+  // -------------------------------------------------------------------------
+  // Charts (ApexCharts). Colors follow the active theme via IndusTheme.
+  // -------------------------------------------------------------------------
+  const themeMode = () => IndusTheme.current();
+  const foreColor = () => (themeMode() === 'dark' ? '#c9d6e8' : '#373d3f');
+
   const oeeGaugeContainer = document.querySelector("#oeeMasterGauge");
   if (oeeGaugeContainer && typeof ApexCharts !== 'undefined') {
     const oeeGauge = new ApexCharts(oeeGaugeContainer, {
       series: [80.3],
-      chart: { height: 240, type: 'radialBar', offsetY: -10 },
+      chart: { height: 240, type: 'radialBar', offsetY: -10, foreColor: '#e6edf7' },
+      theme: { mode: themeMode() },
       plotOptions: {
         radialBar: {
           startAngle: -135, endAngle: 135,
@@ -88,6 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
       labels: ['ACTUAL OEE SCORE']
     });
     oeeGauge.render();
+    IndusTheme.register(oeeGauge, 'gauge');
   }
 
   const hourlyContainer = document.querySelector("#hourlyTrendChart");
@@ -98,8 +263,9 @@ document.addEventListener('DOMContentLoaded', () => {
         { name: 'Actual Metal Output (Pcs)', data: [1650, 1720, 1790, 1680, 1820, 1850, 1760, 1810] },
         { name: 'Actual Vislon Output (Pcs)', data: [1450, 1520, 1610, 1590, 1640, 1710, 1680, 1720] }
       ],
-      chart: { height: 280, type: 'line', toolbar: { show: false }, fontFamily: 'Plus Jakarta Sans, sans-serif' },
-      colors: ['#94a3b8', '#1e3e62', '#ff6500'],
+      chart: { height: 280, type: 'line', toolbar: { show: false }, fontFamily: 'Plus Jakarta Sans, sans-serif', foreColor: foreColor() },
+      theme: { mode: themeMode() },
+      colors: ['#94a3b8', themeMode() === 'dark' ? '#7fb3e8' : '#1e3e62', '#ff6500'],
       stroke: { width: [2, 3, 3], curve: 'smooth', dashArray: [5, 0, 0] },
       // Hour labels follow the current shift (8 hours from shift start).
       xaxis: {
@@ -119,5 +285,61 @@ document.addEventListener('DOMContentLoaded', () => {
       legend: { position: 'top', horizontalAlign: 'right' }
     });
     hourlyChart.render();
+    IndusTheme.register(hourlyChart, 'trend');
+  }
+
+  // Reports page charts. The Node.js starter injects window.__INDUS_REPORTS__
+  // from data/plant.js; the static version falls back to the same demo data.
+  const reports = window.__INDUS_REPORTS__ || {
+    weekly: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      oee: [78.4, 80.1, 79.2, 81.6, 80.3, 76.8, 74.5],
+      target: [85, 85, 85, 85, 85, 85, 85]
+    },
+    downtime: {
+      labels: ['Mould change', 'Material wait', 'Cutter jam', 'Sensor fault', 'Planned maintenance', 'Other'],
+      minutes: [96, 74, 58, 41, 86, 27]
+    }
+  };
+
+  const weeklyContainer = document.querySelector("#weeklyOeeChart");
+  if (weeklyContainer && typeof ApexCharts !== 'undefined') {
+    const weeklyChart = new ApexCharts(weeklyContainer, {
+      series: [
+        { name: 'Plant OEE (%)', type: 'column', data: reports.weekly.oee },
+        { name: 'World-class target (%)', type: 'line', data: reports.weekly.target }
+      ],
+      chart: { height: 300, toolbar: { show: false }, fontFamily: 'Plus Jakarta Sans, sans-serif', foreColor: foreColor() },
+      theme: { mode: themeMode() },
+      colors: [themeMode() === 'dark' ? '#7fb3e8' : '#1e3e62', '#ff6500'],
+      stroke: { width: [0, 3], curve: 'smooth', dashArray: [0, 6] },
+      plotOptions: { bar: { borderRadius: 4, columnWidth: '55%' } },
+      dataLabels: { enabled: false },
+      xaxis: { categories: reports.weekly.labels },
+      yaxis: {
+        min: 0, max: 100, tickAmount: 5,
+        title: { text: 'OEE (%)' },
+        labels: { formatter: val => Math.round(val) + '%' }
+      },
+      legend: { position: 'top', horizontalAlign: 'right' }
+    });
+    weeklyChart.render();
+    IndusTheme.register(weeklyChart, 'weekly');
+  }
+
+  const downtimeContainer = document.querySelector("#downtimeChart");
+  if (downtimeContainer && typeof ApexCharts !== 'undefined') {
+    const downtimeChart = new ApexCharts(downtimeContainer, {
+      series: reports.downtime.minutes,
+      labels: reports.downtime.labels,
+      chart: { height: 300, type: 'donut', fontFamily: 'Plus Jakarta Sans, sans-serif', foreColor: foreColor() },
+      theme: { mode: themeMode() },
+      colors: ['#1e3e62', '#ff6500', '#ef4444', '#f59e0b', '#10b981', '#94a3b8'],
+      legend: { position: 'bottom' },
+      dataLabels: { formatter: (val, opts) => opts.w.config.series[opts.seriesIndex] + ' min' },
+      plotOptions: { pie: { donut: { labels: { show: true, total: { show: true, label: 'Total downtime', formatter: w => w.globals.seriesTotals.reduce((a, b) => a + b, 0) + ' min' } } } } }
+    });
+    downtimeChart.render();
+    IndusTheme.register(downtimeChart, 'downtime');
   }
 });
