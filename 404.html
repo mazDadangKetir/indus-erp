@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Page Not Found | IndusERP</title>
+  <script>
+    // Apply the saved theme before first paint (no flash). Falls back to the
+    // operating system's prefers-color-scheme on the first visit.
+    (function () {
+      try {
+        var t = localStorage.getItem('induserp-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-bs-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-bs-theme', 'light'); }
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff6500'/%3E%3Ctext x='50' y='68' font-size='52' font-family='sans-serif' font-weight='800' fill='white' text-anchor='middle'%3EIE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/vendor/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="theme-corner"><button class="btn btn-sm btn-outline-secondary js-theme-toggle" type="button" aria-pressed="false" title="Toggle dark mode"><i class="bi bi-moon-stars"></i></button></div>
+  <main class="auth-wrap">
+    <div class="text-center text-white px-3" style="max-width: 560px;">
+      <div class="auth-brand mx-auto mb-3"><i class="bi bi-cpu-fill"></i></div>
+      <div class="error-code">404</div>
+      <h1 class="h3 fw-bold mt-2">This machine bay is empty</h1>
+      <p class="mb-4" style="color: #c9d6e8;">The page you are looking for does not exist or has been moved to another line.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn text-white fw-bold px-4" style="background: #ff6500;" href="index.html"><i class="bi bi-speedometer2 me-1"></i> Back to OEE Overview</a>
+        <a class="btn btn-outline-light px-4" href="machine-list.html"><i class="bi bi-hdd-stack me-1"></i> Machine List</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

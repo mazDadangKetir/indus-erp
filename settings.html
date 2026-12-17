@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings | IndusERP</title>
+  <script>
+    // Apply the saved theme before first paint (no flash). Falls back to the
+    // operating system's prefers-color-scheme on the first visit.
+    (function () {
+      try {
+        var t = localStorage.getItem('induserp-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-bs-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-bs-theme', 'light'); }
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff6500'/%3E%3Ctext x='50' y='68' font-size='52' font-family='sans-serif' font-weight='800' fill='white' text-anchor='middle'%3EIE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/vendor/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+  <aside class="erp-sidebar" id="erpSidebar">
+    <div class="brand-area">
+      <div class="brand-badge"><i class="bi bi-cpu-fill"></i></div>
+      <div class="d-flex flex-column lh-1">
+        <span class="fs-5 fw-bold text-white tracking-wide">INDUS<span style="color: #ff6500;">ERP</span></span>
+        <small class="text-secondary" style="font-size: 0.65rem;">Plant Floor Operating System</small>
+      </div>
+    </div>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">Plant Intelligence</div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="index.html"><i class="bi bi-speedometer2"></i><span>OEE Overview</span></a>
+      <a class="nav-link" href="machine-floorplan.html"><i class="bi bi-grid-3x3-gap"></i><span>Plant Floorplan Map</span></a>
+      <a class="nav-link" href="production-orders.html"><i class="bi bi-kanban"></i><span>Work Orders (SPK)</span></a>
+    </nav>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">Management</div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="machine-list.html"><i class="bi bi-hdd-stack"></i><span>Machine List</span></a>
+      <a class="nav-link" href="reports.html"><i class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+    </nav>
+    <div class="px-3 pt-3 pb-1 text-uppercase text-secondary fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">System</div>
+    <nav class="nav flex-column">
+      <a class="nav-link active" href="settings.html"><i class="bi bi-gear"></i><span>Settings</span></a>
+    </nav>
+    <div class="px-3 py-3 mt-2 border-top border-secondary border-opacity-25">
+      <a class="nav-link px-2" href="login.html"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <header class="erp-topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
+      <h1 class="h6 fw-bold mb-0">Settings — Plant #1</h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm btn-outline-secondary js-theme-toggle" type="button" aria-pressed="false" title="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+      <span class="badge text-bg-dark border border-secondary px-2 py-1"><i class="bi bi-buildings me-1"></i> Plant #1 Cikarang</span>
+    </div>
+  </header>
+
+  <main class="erp-content">
+    <div class="mb-4">
+      <h1 class="h4 fw-bold mb-1">Settings</h1>
+      <p class="text-muted small mb-0">Plant profile, OEE thresholds, shift schedule, appearance, and notifications.</p>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-3">
+        <div class="card border-0 shadow-sm bg-white">
+          <div class="card-body">
+            <nav class="nav flex-column nav-pills settings-nav" role="tablist" aria-orientation="vertical">
+              <button class="nav-link active text-start" data-bs-toggle="pill" data-bs-target="#tab-profile" type="button" role="tab"><i class="bi bi-buildings me-2"></i>Plant Profile</button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-thresholds" type="button" role="tab"><i class="bi bi-bullseye me-2"></i>OEE Thresholds</button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-shifts" type="button" role="tab"><i class="bi bi-clock me-2"></i>Shift Schedule</button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-appearance" type="button" role="tab"><i class="bi bi-palette me-2"></i>Appearance</button>
+              <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-notifications" type="button" role="tab"><i class="bi bi-bell me-2"></i>Notifications</button>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-9">
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-profile" role="tabpanel">
+            <div class="card border-0 shadow-sm bg-white"><div class="card-body">
+              <h5 class="fw-bold mb-3">Plant Profile</h5>
+              <form class="js-settings-form">
+                <div class="row g-3">
+                  <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="plantName">Plant name</label><input class="form-control" id="plantName" value="Plant #1 Cikarang"></div>
+                  <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="plantManager">Operations manager</label><input class="form-control" id="plantManager" value="Arisman, S.Kom"></div>
+                  <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="plantTimezone">Timezone</label>
+                    <select class="form-select" id="plantTimezone"><option selected>Asia/Jakarta (WIB)</option><option>Asia/Makassar (WITA)</option><option>Asia/Jayapura (WIT)</option><option>UTC</option></select></div>
+                  <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="plantLines">Production lines</label><input class="form-control" id="plantLines" type="number" min="1" value="4"></div>
+                </div>
+                <button class="btn text-white fw-bold mt-4" style="background: #ff6500;" type="submit"><i class="bi bi-check-lg me-1"></i> Save Profile</button>
+              </form>
+            </div></div>
+          </div>
+
+          <div class="tab-pane fade" id="tab-thresholds" role="tabpanel">
+            <div class="card border-0 shadow-sm bg-white"><div class="card-body">
+              <h5 class="fw-bold mb-3">OEE Thresholds</h5>
+              <form class="js-settings-form">
+                <div class="row g-3">
+                  <div class="col-12 col-md-4"><label class="form-label fw-semibold" for="worldClass">World-class target (%)</label><input class="form-control" id="worldClass" type="number" min="0" max="100" step="0.1" value="85"></div>
+                  <div class="col-12 col-md-4"><label class="form-label fw-semibold" for="minTarget">Minimum target (%)</label><input class="form-control" id="minTarget" type="number" min="0" max="100" step="0.1" value="80"></div>
+                  <div class="col-12 col-md-4"><label class="form-label fw-semibold" for="alertBelow">Alert below (%)</label><input class="form-control" id="alertBelow" type="number" min="0" max="100" step="0.1" value="70"></div>
+                </div>
+                <p class="text-muted small mt-3 mb-0">The overview badge only claims “world class” at or above the world-class target.</p>
+                <button class="btn text-white fw-bold mt-4" style="background: #ff6500;" type="submit"><i class="bi bi-check-lg me-1"></i> Save Thresholds</button>
+              </form>
+            </div></div>
+          </div>
+
+          <div class="tab-pane fade" id="tab-shifts" role="tabpanel">
+            <div class="card border-0 shadow-sm bg-white"><div class="card-body">
+              <h5 class="fw-bold mb-3">Shift Schedule</h5>
+              <form class="js-settings-form">
+                <div class="row g-3">
+                  <div class="col-12 col-md-4"><label class="form-label fw-semibold" for="shift1">Shift 1 starts</label><input class="form-control" id="shift1" type="time" value="06:00"></div>
+                  <div class="col-12 col-md-4"><label class="form-label fw-semibold" for="shift2">Shift 2 starts</label><input class="form-control" id="shift2" type="time" value="14:00"></div>
+                  <div class="col-12 col-md-4"><label class="form-label fw-semibold" for="shift3">Shift 3 starts</label><input class="form-control" id="shift3" type="time" value="22:00"></div>
+                </div>
+                <p class="text-muted small mt-3 mb-0">The topbar clock and hourly chart follow these shift boundaries.</p>
+                <button class="btn text-white fw-bold mt-4" style="background: #ff6500;" type="submit"><i class="bi bi-check-lg me-1"></i> Save Schedule</button>
+              </form>
+            </div></div>
+          </div>
+
+          <div class="tab-pane fade" id="tab-appearance" role="tabpanel">
+            <div class="card border-0 shadow-sm bg-white"><div class="card-body">
+              <h5 class="fw-bold mb-3">Appearance</h5>
+              <p class="text-muted small">Choose how IndusERP looks on this device. Your choice is stored locally and applied on every page.</p>
+              <div class="d-flex flex-column gap-2">
+                <div class="form-check"><input class="form-check-input" type="radio" name="themePref" id="themeSystem" value="system" checked><label class="form-check-label fw-semibold" for="themeSystem"><i class="bi bi-circle-half me-1"></i> System — follow my device</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="themePref" id="themeLight" value="light"><label class="form-check-label fw-semibold" for="themeLight"><i class="bi bi-sun me-1"></i> Light</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="themePref" id="themeDark" value="dark"><label class="form-check-label fw-semibold" for="themeDark"><i class="bi bi-moon-stars me-1"></i> Dark</label></div>
+              </div>
+              <p class="text-muted small mt-3 mb-0">You can also toggle dark mode anytime with the moon button in the topbar.</p>
+            </div></div>
+          </div>
+
+          <div class="tab-pane fade" id="tab-notifications" role="tabpanel">
+            <div class="card border-0 shadow-sm bg-white"><div class="card-body">
+              <h5 class="fw-bold mb-3">Notifications</h5>
+              <form class="js-settings-form">
+                <div class="d-flex flex-column gap-3">
+                  <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="notifBreakdown" checked><label class="form-check-label fw-semibold" for="notifBreakdown">Machine breakdown alerts</label><small class="d-block text-muted">Notify when a machine enters Breakdown status.</small></div>
+                  <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="notifOee" checked><label class="form-check-label fw-semibold" for="notifOee">OEE below alert threshold</label><small class="d-block text-muted">Notify when plant OEE drops below the alert level.</small></div>
+                  <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="notifShift"><label class="form-check-label fw-semibold" for="notifShift">Shift summary digest</label><small class="d-block text-muted">One summary at the end of every shift.</small></div>
+                </div>
+                <button class="btn text-white fw-bold mt-4" style="background: #ff6500;" type="submit"><i class="bi bi-check-lg me-1"></i> Save Notifications</button>
+              </form>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="erpToast" class="toast align-items-center text-bg-dark border-0" role="status" aria-live="polite" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">Saved.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
