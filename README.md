@@ -79,4 +79,4 @@ https://mazdadangketir.github.io/indus-erp/
 
 ## License
 
-MIT. See `LICENSE`.
+Havenara Commercial License — see `LICENSE.md`. Regular License: one end product. Extended License: multiple end products. Redistribution of the template source is not permitted under either license. Copies purchased before 18 December 2026 keep their MIT rights.
