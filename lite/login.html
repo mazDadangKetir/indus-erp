@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | IndusERP — Lite</title>
+  <script>
+    // Apply the saved theme before first paint (no flash). Falls back to the
+    // operating system's prefers-color-scheme on the first visit.
+    (function () {
+      try {
+        var t = localStorage.getItem('induserp-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-bs-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-bs-theme', 'light'); }
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff6500'/%3E%3Ctext x='50' y='68' font-size='52' font-family='sans-serif' font-weight='800' fill='white' text-anchor='middle'%3EIE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/vendor/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="theme-corner"><button class="btn btn-sm btn-outline-secondary js-theme-toggle" type="button" aria-pressed="false" title="Toggle dark mode"><i class="bi bi-moon-stars"></i></button></div>
+  <main class="auth-wrap">
+    <div class="card auth-card shadow-lg">
+      <div class="card-body p-4 p-sm-5">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="auth-brand"><i class="bi bi-cpu-fill"></i></div>
+          <div class="lh-1">
+            <div class="fs-4 fw-bold">INDUS<span style="color: #ff6500;">ERP</span> <span class="badge" style="background:#f59e0b;color:#111;font-size:0.55rem;vertical-align:middle;">LITE</span></div>
+            <small class="text-muted">Plant Floor Operating System</small>
+          </div>
+        </div>
+        <h1 class="h4 fw-bold mb-1">Plant Operations Sign In</h1>
+        <p class="text-muted small mb-4">Sign in to monitor OEE, machines, and work orders.</p>
+        <form id="loginForm" data-login-target="index.html">
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="loginUser">Username</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input class="form-control" id="loginUser" autocomplete="username" placeholder="operator.id" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="loginPassword">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input class="form-control" id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
+              <button class="btn btn-outline-secondary" type="button" id="passwordToggle" aria-label="Show password"><i class="bi bi-eye"></i></button>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="rememberMe" checked><label class="form-check-label small" for="rememberMe">Remember me</label></div>
+            <a href="#" class="small text-decoration-none">Forgot password?</a>
+          </div>
+          <button class="btn text-white fw-bold w-100 py-2" style="background: #ff6500;" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In</button>
+        </form>
+        <div class="alert alert-light border small mt-4 mb-0"><i class="bi bi-info-circle me-1"></i> Demo template — any username and password signs you in. Wire this form to your own authentication backend.</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
